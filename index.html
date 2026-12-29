@@ -157,7 +157,7 @@ function draw(){if(document.activeElement.closest('#list,#left')&&document.activ
   const sub=[s.m,x.late?`고정 시각보다 ${dur(x.late)} 늦음`:'',''].filter(Boolean).join(', '),dt=df?`<small class="${df>0?'up':'dn'}">계획 ${hm(pl[i].arr)}보다 ${dur(Math.abs(df))} ${df>0?'늦음':'빠름'}</small>`:'';
   let h=`<li><div class="ln ${here?'now':past?'done':''}"><button class="t" data-o="s${i}" aria-expanded="${o1}"><b>${hm(x.arr)}${x.dep>x.arr?'~'+hm(x.dep):''}</b> ${esc(name(s))}${sub?`<small class="${x.late?'warn':''}">${esc(sub)}</small>`:''}${dt}</button>${s.meal&&!s.r?`<button class="in" data-e="${i}">식당 입력</button>`:st!=null?`<span>${s.gs&&!(live&&s.ls!=null)?'약 ':''}${dur(st)}</span>`:''}</div>`;
   if(o1)h+=`<div class="ed"><button data-k="stay" data-i="${i}" data-a="-5">−5</button><label>현장 <input type="number" inputmode="numeric" min="0" max="900" value="${st??0}" data-k="stay" data-i="${i}" aria-label="현장 소요 분">분</label><button data-k="stay" data-i="${i}" data-a="5">+5</button>${link(gm(s),'구글맵')}<button data-e="${i}">수정</button>${live?`${i?`<label>실제 도착 <input type="time" value="${s.arr!=null?hm(s.arr):''}" data-k="arr" data-i="${i}"></label>`:''}${s.go!=null?`<label>실제 출발 <input type="time" value="${s.dep!=null?hm(s.dep):''}" data-k="dep" data-i="${i}"></label>`:''}`:''}</div>`;
-  if(s.go!=null&&n){const g=val(s,'go'),tl=live&&s.lg==null?trOf(d)?.[i+1]:null,cg=road&&eta?.i===i+1&&eta.key===T().id+day+'-'+(i+1)?Math.max(0,Math.round(eta.t-now)):null,sg=tl?tl.m:g,gd=sg-s.go;h+=`<div class="ln go ${road?'now':past&&!(p&&p.i===i+1&&p.k==='arr')?'done':''}"><button class="t" data-o="g${i}" aria-expanded="${o2}">${s.gg&&!tl&&!(live&&s.lg!=null)?'약 ':''}${cg!=null?dur(cg)+' 남음':dur(sg)}${s.k?' '+esc(s.k):''}${tl&&cg==null?`<small class="${gd>4?'up':gd<-4?'dn':''}">구글 교통${tl.st&&tl.m>tl.st*1.2+2?', 정체 +'+dur(tl.m-tl.st):''}${Math.abs(gd)>4?`, 계획 ${dur(s.go)}보다 ${dur(Math.abs(gd))} ${gd>0?'더 걸림':'덜 걸림'}`:''}</small>`:''}${typeof s.gx==='string'&&!(live&&s.lg!=null)?'<small class="warn">순서가 바뀌어 이동시간 확인 필요</small>':''}</button>${link(dir(s,n,live&&road),live?'지금 시간':'길찾기')}</div>`;
+  if(s.go!=null&&n){const g=val(s,'go'),tl=live&&s.lg==null?trOf(d)?.[i+1]:null,cg=road&&eta?.i===i+1&&eta.key===T().id+day+'-'+(i+1)?Math.max(0,Math.round(eta.t-now)):null,sg=tl?tl.m:g,gd=sg-s.go;h+=`<div class="ln go ${road?'now':past&&!(p&&p.i===i+1&&p.k==='arr')?'done':''}"><button class="t" data-o="g${i}" aria-expanded="${o2}">${s.gg&&!tl&&!(live&&s.lg!=null)?'약 ':''}${cg!=null?dur(cg)+' 남음':dur(sg)}${s.k?' '+esc(s.k):''}${tl&&cg==null?`<small class="${gd>4?'up':gd<-4?'dn':''}">${tl.d!=null?hm(tl.d)+" 출발 기준":"구글 교통"}${tl.st&&tl.m>tl.st*1.2+2?', 정체 +'+dur(tl.m-tl.st):''}${Math.abs(gd)>4?`, 계획 ${dur(s.go)}보다 ${dur(Math.abs(gd))} ${gd>0?'더 걸림':'덜 걸림'}`:''}</small>`:''}${typeof s.gx==='string'&&!(live&&s.lg!=null)?'<small class="warn">순서가 바뀌어 이동시간 확인 필요</small>':''}</button>${link(dir(s,n,live&&road),live?'지금 시간':'길찾기')}</div>`;
    if(o2)h+=`<div class="ed"><button data-k="go" data-i="${i}" data-a="-5">−5</button><label>이동 <input type="number" inputmode="numeric" min="0" max="900" value="${g}" data-k="go" data-i="${i}" aria-label="이동 소요 분">분</label><button data-k="go" data-i="${i}" data-a="5">+5</button><p>${live?'구글맵에서 본 지금 소요시간을 이동 칸에 넣으세요.':`길찾기에서 출발 시간을 ${hm(x.dep)}로 바꿔 나온 시간을 여기에 넣으세요.`}</p><label class="memo">메모 <input type="text" maxlength="200" value="${esc(s.k)}" data-k="k" data-i="${i}" placeholder="이동 중 볼 내 메모" enterkeyhint="done"></label><button class="p" data-close="1">저장</button></div>`}
   return h+'</li>'}).join('');
  $('reset').hidden=!live;left(d,c,p,live);bar(d,c,pl,live);
@@ -219,7 +219,7 @@ $('exp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringif
 $('del').onclick=()=>change((d,t)=>{t.deleted=true},'여행을 삭제했습니다.');
 $('copy').onclick=async()=>{const d=D(),c=calc(d,view==='live'),s=`[${day+1}일차]\n`+d.stops.map((s,i)=>`${hm(c[i].arr)}${c[i].dep>c[i].arr?'~'+hm(c[i].dep):''} ${name(s)}${s.m?' '+s.m:''}${s.u?'\n'+s.u:''}`+(s.go!=null&&d.stops[i+1]?`\n${dur(c[i].go)} ${s.k||''}`.trimEnd():'')).join('\n');try{await navigator.clipboard.writeText(s);toast('복사했습니다.')}catch{toast('복사하지 못했습니다.')}};
 // 장소 좌표 (OpenStreetMap 확인값)
-const XY={'新千歳空港':[42.7878,141.681],'支笏湖':[42.7727,141.4041],'十勝川温泉 ホテル大平原':[42.9311,143.3031],'柳月 スイートピア・ガーデン':[42.9747,143.1789],'十勝牧場 白樺並木':[43.0869,143.1431],'幾寅駅':[43.1618,142.5698],'カンパーナ六花亭':[43.3644,142.3773],'허브가든 후라노':[43.4766,142.4558],'白金 青い池':[43.4935,142.6141],'白ひげの滝':[43.4746,142.6392],'ケンとメリーの木':[43.6092,142.4643],'イオンモール旭川':[43.7638,142.3574],'アートホテル旭川':[43.7725,142.3604],'小樽運河':[43.202,141.0006],'札幌市時計台':[43.0626,141.3536],'札幌 大通公園':[43.0599,141.3475],'JTC免税店 札幌':[43.0515,141.4298],'ドーミーイン 千歳':[42.825,141.649]};
+const XY={'新千歳空港':[42.7878,141.681],'支笏湖':[42.7727,141.4041],'十勝川温泉 ホテル大平原':[42.9311,143.3031],'柳月 スイートピア・ガーデン':[42.9747,143.1789],'十勝牧場 白樺並木':[43.0459,143.172],'幾寅駅':[43.1618,142.5698],'カンパーナ六花亭':[43.3644,142.3773],'허브가든 후라노':[43.4766,142.4558],'白金 青い池':[43.4935,142.6141],'白ひげの滝':[43.4746,142.6392],'ケンとメリーの木':[43.6092,142.4643],'イオンモール旭川':[43.7638,142.3574],'アートホテル旭川':[43.7725,142.3604],'小樽運河':[43.202,141.0006],'札幌市時計台':[43.0626,141.3536],'札幌 大通公園':[43.0599,141.3475],'JTC免税店 札幌':[43.0515,141.4298],'ドーミーイン 千歳':[42.825,141.649]};
 const num=v=>v==null||v===''||!isFinite(v)?null:Math.max(0,Math.min(1439,Math.round(+v)));
 function norm(o){const x=(v,n=200)=>String(v??'').slice(0,n);if(!Array.isArray(o?.days))return null;
  const days=o.days.map(d=>({date:x(d.date,10),hotel:x(d.hotel),tel:x(d.tel,30),stops:(Array.isArray(d.stops)?d.stops:[]).map(s=>{const t={n:x(s.n),meal:s.meal?1:0,r:x(s.r),q:x(s.q),u:/^https:\/\//.test(s.u)?x(s.u,600):'',m:x(s.m),k:x(s.k)};for(const k of['stay','go','fix'])t[k]=num(s[k]);for(const k of['ls','lg','arr','dep'])if(num(s[k])!=null)t[k]=num(s[k]);for(const k of['gs','gg'])if(s[k])t[k]=1;
@@ -238,7 +238,7 @@ let lastFind=0;$('xF').onclick=async()=>{const v=$('eQ').value.trim()||$('eR').v
  try{const a=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko,ja&q='+encodeURIComponent(v),{signal:AbortSignal.timeout(12000)})).json();if(!a[0]){$('eErr').textContent='찾지 못했습니다. 일본어 이름으로 바꾸거나 좌표를 넣어주세요.';return}$('eX').value=(+a[0].lat).toFixed(5)+', '+(+a[0].lon).toFixed(5);$('eErr').textContent='찾은 곳: '+a[0].display_name.slice(0,90)+' (지도에서 확인하세요)';xv()}catch{$('eErr').textContent='연결하지 못했습니다. 잠시 뒤 다시 눌러주세요.'}};
 // GPS
 const km=(a,b)=>{const R=Math.PI/180,x=Math.sin((b[0]-a[0])*R/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const rad=s=>/空港|공항/.test(s.q||s.n)?.9:/白樺並木/.test(s.q)?1.6:.3;
+const rad=s=>/空港|공항/.test(s.q||s.n)?.9:/白樺並木/.test(s.q)?.7:.3;
 const t0=Date.now();let gErr='',watch=null,nearN=0,first=true,lock=null,inflight=false;
 const td=()=>T()?.days.findIndex(d=>d.date===today())??-1;
 function mark(di,i,k,t,msg){const old=copyOf(T()),n=copyOf(old);n.days[di].stops[i][k]=t;save(n);toast(msg,()=>{skip.add(di+k+i);save(old);draw()})}
@@ -263,25 +263,31 @@ async function route(d,di,i){const b=d.stops[i],a=d.stops[i-1],key=T().id+di+'-'
 const gk=()=>{try{return localStorage.getItem('g-key')||''}catch{return''}},bus=()=>{try{return +(localStorage.getItem('g-bus')||0)}catch{return 0}};
 const used=n=>{try{const k='g-use-'+today(),v=+(localStorage.getItem(k)||0)+(n||0);if(n)localStorage.setItem(k,v);return v}catch{return 0}};
 let tErr='',tBusy=false,gBad=0;
-// 남은 장소를 한 번의 요청으로 이어서 조회
+// 구간마다 현장 시간을 더한 실제 출발 시각으로 조회. 평소에는 지금 구간만, 90분마다 또는 버튼을 누르면 남은 구간 전부
 async function traffic(di,force){const key=gk(),d=T()?.days[di];if(!key||!d||tBusy)return false;const isT=di===td(),now=Date.now(),last=trs[T().id+di],p=isT?pending(d):null;if(isT&&!p)return false;if(!isT&&d.date<today())return false;
  const moving=p?.road&&!p.near,age=last&&last.sig===sig(d)?now-last.at:1e12,wrong=isT&&last&&last.leg!==p.i+p.k;
- if(!force&&(now-gBad<300000||used()>=95||(age<(moving?360000:900000)&&!(wrong&&age>60000))))return now-gBad>=300000&&used()<95;
- const g=isT?fresh():null,s0=!p?0:p.road&&!p.near?p.i-1:p.i,me=g&&(moving||p.near)?[g.lat,g.lon]:null,st=d.stops,pts=[];
- for(let n=s0;n<st.length&&pts.length<12;n++){const c=n===s0&&me||st[n].xy;if(c)pts.push([n,c])}
- if(pts.length<2){if(force)tErr='위치가 지정된 장소가 부족합니다.';draw();return false}
- tBusy=true;tErr='';bar2();const w=c=>({location:{latLng:{latitude:c[0],longitude:c[1]}}}),body={origin:w(pts[0][1]),destination:w(pts[pts.length-1][1]),intermediates:pts.slice(1,-1).map(x=>w(x[1])),travelMode:'DRIVE',routingPreference:'TRAFFIC_AWARE',languageCode:'ko'};
- if(!isT)body.departureTime=new Date(d.date+'T'+hm(st[pts[0][0]].fix??540)+':00').toISOString();
- try{used(1);const q=await fetch('https://routes.googleapis.com/directions/v2:computeRoutes',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'routes.legs.duration,routes.legs.staticDuration,routes.legs.distanceMeters'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}),j=await q.json();
-  if(!q.ok)throw Error(q.status===429?'오늘 무료 사용량을 다 썼습니다.':(j.error?.message||'오류 '+q.status).slice(0,160));const lg=j.routes?.[0]?.legs;if(!lg)throw Error('경로를 찾지 못했습니다.');
-  const f=1+bus()/100,sec=v=>parseFloat(v)||0,L={};lg.forEach((x,k)=>{const[a]=pts[k],[b]=pts[k+1];if(b!==a+1)return;const o={m:Math.round(sec(x.duration)*f/60),st:Math.round(sec(x.staticDuration)*f/60),km:(x.distanceMeters||0)/1000};
-   if(k===0&&me&&moving){const n=new Date;eta={key:T().id+di+'-'+b,di,i:b,me,at:Date.now(),km:o.km,ok:true,g:true,t:n.getHours()*60+n.getMinutes()+n.getSeconds()/60+o.m}}else L[b]=o});
-  trs[T().id+di]={at:Date.now(),L,sig:sig(d),leg:p?p.i+p.k:''};return true}
- catch(e){tErr=/fetch|abort|time/i.test(e.name+e.message)&&!/API|key/i.test(e.message)?'인터넷 연결을 확인해 주세요.':e.message;gBad=Date.now();return false}finally{tBusy=false;draw()}}
+ if(!force&&(now-gBad<300000||used()>=95||(age<(moving?480000:900000)&&!(wrong&&age>60000))))return now-gBad>=300000&&used()<95;
+ const g=isT?fresh():null,s0=!p?0:p.road&&!p.near?p.i-1:p.i,me=g&&(moving||p.near)?[g.lat,g.lon]:null,st=d.stops;
+ const legs=[];for(let n=s0+1;n<st.length;n++){const a=n-1===s0&&me||st[n-1].xy;if(st[n-1].go!=null&&a&&st[n].xy)legs.push([n,a,st[n].xy])}
+ if(!legs.length){if(force)tErr='위치가 지정된 구간이 없습니다.';draw();return false}
+ const same=last&&last.sig===sig(d),full=force||!same||now-last.full>5400000,L=same?{...last.L}:{},f=1+bus()/100,sec=v=>parseFloat(v)||0,cn=calc(d,true),n0=nowM();let got=0,ok=false;
+ tBusy=true;tErr='';bar2();let t=moving&&me?n0:isT?Math.max(cn[s0].dep,cn[s0].dep<n0&&!moving?n0:0):cn[s0].dep;
+ try{for(let n=s0+1;n<st.length&&t<1440;n++){const q0=legs.find(x=>x[0]===n);let m=st[n-1].go==null?0:st[n-1].lg??L[n]?.m??st[n-1].go;
+   if(q0&&(full||!got)){if(used()>=98)throw Error('오늘 무료 사용량을 거의 다 썼습니다.');
+    const w=c=>({location:{latLng:{latitude:c[0],longitude:c[1]}}}),body={origin:w(q0[1]),destination:w(q0[2]),travelMode:'DRIVE',routingPreference:'TRAFFIC_AWARE',languageCode:'ko'},dt=new Date(d.date+'T'+hm(t)+':00');if(dt-Date.now()>90000)body.departureTime=dt.toISOString();
+    used(1);const q=await fetch('https://routes.googleapis.com/directions/v2:computeRoutes',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'routes.duration,routes.staticDuration,routes.distanceMeters'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}),j=await q.json();
+    if(!q.ok)throw Error(q.status===429?'오늘 무료 사용량을 다 썼습니다.':(j.error?.message||'오류 '+q.status).slice(0,160));const x=j.routes?.[0];if(!x)throw Error(name(st[n])+' 경로를 찾지 못했습니다.');
+    m=sec(x.duration)*f/60;const o={m:Math.round(m),st:Math.round(sec(x.staticDuration)*f/60),km:(x.distanceMeters||0)/1000,d:Math.round(t)};got++;
+    if(n===s0+1&&me&&moving){const y=new Date;eta={key:T().id+di+'-'+n,di,i:n,me,at:Date.now(),km:o.km,ok:true,g:true,t:y.getHours()*60+y.getMinutes()+y.getSeconds()/60+m}}else L[n]=o}
+   if(!full&&got)break;
+   const ar=st[n].fix!=null?Math.max(st[n].fix,t+m):t+m;t=ar+((st[n].ls??st[n].stay)||0)}
+  ok=true}
+ catch(e){tErr=/fetch|abort|time/i.test(e.name+e.message)&&!/API|key/i.test(e.message)?'인터넷 연결을 확인해 주세요.':e.message;gBad=Date.now()}
+ finally{if(got)trs[T().id+di]={at:Date.now(),full:full&&ok?Date.now():last?.full||0,L,sig:sig(d),leg:p?p.i+p.k:''};tBusy=false;draw()}return ok}
 function bar2(){$('tR').disabled=tBusy;$('tR').textContent=tBusy?'확인하는 중':'지금 교통 다시 보기'}
 function bar(d,c,pl,live){const past=d.date<today(),isT=d.date===today();$('tb').hidden=!live||!!ord||past||(isT&&!pending(d));if($('tb').hidden)return;const t=trs[T().id+day],ok=t&&t.sig===sig(d),n=d.stops.length-1,df=c[n].arr-pl[n].arr;
  $('t1').className=df>4?'up':df<-4?'dn':'';$('t1').textContent=`${name(d.stops[n])} ${hm(c[n].arr)}, ${Math.abs(df)<1?'계획대로':`계획보다 ${dur(Math.abs(df))} ${df>0?'늦음':'빠름'}`}`;
- $('t2').textContent=tErr?'교통 조회 실패: '+tErr:!gk()?'교통 설정에 구글 키를 넣으면 실시간 교통이 반영됩니다.':ok?`Google Maps 교통, ${hm(new Date(t.at).getHours()*60+new Date(t.at).getMinutes())} 기준${isT?'':' 이 날 출발 시각의 예측'}. 오늘 ${used()}/100회 사용`:'아직 교통을 반영하지 않았습니다.';$('tR').hidden=!gk();bar2()}
+ $('t2').textContent=tErr?'교통 조회 실패: '+tErr:!gk()?'교통 설정에 구글 키를 넣으면 실시간 교통이 반영됩니다.':ok?`Google Maps 교통, ${hm(new Date(t.at).getHours()*60+new Date(t.at).getMinutes())} 확인${isT?'':', 구간별 출발 시각의 예측'}. 오늘 ${used()}/100회 사용`:'아직 교통을 반영하지 않았습니다.';$('tR').hidden=!gk();bar2()}
 $('tR').onclick=()=>traffic(day,true);
 $('tS').onclick=()=>{$('kK').value=gk();$('kB').value=bus();$('kM').textContent='';$('dT').showModal()};$('kX').onclick=()=>$('dT').close();
 $('kS').onclick=async()=>{const k=$('kK').value.trim();try{localStorage.setItem('g-key',k);localStorage.setItem('g-bus',Math.max(0,Math.min(80,+$('kB').value||0)))}catch{}gBad=0;tErr='';if(!k){trs={};draw();$('dT').close();return}
@@ -297,7 +303,7 @@ function ics(t){const f=(d,m)=>d.replace(/-/g,'')+'T'+hm(m).replace(':','')+'00'
  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//trip timetable//KO',...t.days.flatMap((d,i)=>{const p=calc(d,false);return d.stops.map((s,j)=>['BEGIN:VEVENT',`UID:${t.id}-${i}-${j}@trip`,'DTSTAMP:'+st,'DTSTART:'+f(d.date,p[j].arr),'DTEND:'+f(d.date,Math.min(1439,Math.max(p[j].dep,p[j].arr+10))),'SUMMARY:'+c(name(s)),'DESCRIPTION:'+c([s.m,s.u].filter(Boolean).join(' ')),'END:VEVENT'].join('\r\n'))}),'END:VCALENDAR',''].join('\r\n')}
 const use=n=>Promise.race([window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null),new Promise(r=>setTimeout(r,10000,null))]);
 use('downloads').then(d=>{if(!d)return;$('ics').hidden=false;$('ics').onclick=async()=>{try{await d.save({filename:'여행시간표.ics',data:ics(T())})}catch{toast('파일을 저장하지 않았습니다.')}}});
-(async()=>{let ok=false;const put=v=>{if(v?.id&&v.days?.[0]?.stops)trips.set(v.id,v)};try{const[db,user]=await Promise.all([use('db'),use('user')]),id=user&&await user.id();
+(async()=>{let ok=false;const put=v=>{if(v?.id&&v.days?.[0]?.stops){for(const d of v.days)for(const x of d.stops)if(x.xy+''==='43.0869,143.1431')x.xy=[43.0459,143.172];trips.set(v.id,v)}};try{const[db,user]=await Promise.all([use('db'),use('user')]),id=user&&await user.id();
   if(db&&id){const c=db.collection('data/users/'+id),s=await Promise.race([c.get(),new Promise((_,j)=>setTimeout(j,10000))]);s.docs.forEach(d=>put(copyOf(d.data())));col=c;ok=true}}catch{}
  if(!ok)try{JSON.parse(localStorage.getItem(KEY)||'[]').forEach(put)}catch{}
  ready=true;cur??=all()[0]?.id;if(!touched)goToday();draw();let on='';try{on=localStorage.getItem('gps-on')}catch{}if(on)gps(true);else tick()})();
